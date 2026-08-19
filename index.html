@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>For Prapti ♡ A Little Secret</title>
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Mali:ital,wght@0,500;0,700;1,400&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg: radial-gradient(circle at 50% 30%, #ff80a6 0%, #ff3e72 50%, #c41845 100%);
+      --pink: #ff2d60;
+      --book-cover: #4a2040;
+      --gold: #f6d365;
+      --paper: #fffdfa;
+      --text: #3c2a37;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background: var(--bg);
+      font-family: 'Mali', cursive;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 14px 10px 40px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .bg-item {
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      z-index: 1;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+      animation: floatMotion 5s infinite ease-in-out alternate;
+    }
+    @keyframes floatMotion {
+      0% { transform: translateY(0px) rotate(0deg); }
+      100% { transform: translateY(-16px) rotate(8deg); }
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 10px;
+      z-index: 10;
+    }
+    h1 {
+      font-family: 'Gaegu', cursive;
+      font-size: 32px;
+      color: #ffffff;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.35);
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 350px;
+      min-height: 490px;
+      position: relative;
+      margin-bottom: 14px;
+      z-index: 10;
+    }
+
+    .page {
+      display: none;
+      width: 100%;
+      background: var(--paper);
+      border-radius: 18px;
+      box-shadow: 0 14px 35px rgba(0,0,0,0.3);
+      padding: 16px;
+      box-sizing: border-box;
+      min-height: 490px;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 3px solid #ffffff;
+      position: relative;
+      animation: popIn 0.35s ease;
+    }
+    .page.active {
+      display: flex;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* Page 1: Suspense Envelope */
+    .envelope-card {
+      background: var(--book-cover);
+      border-radius: 14px;
+      border: 2px solid var(--gold);
+      padding: 32px 18px;
+      width: 100%;
+      height: 100%;
+      min-height: 450px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: white;
+      cursor: pointer;
+      box-shadow: inset 0 0 18px rgba(246, 211, 101, 0.18);
+    }
+    .gold-box {
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 24px 14px;
+      width: 90%;
+      background: rgba(0,0,0,0.25);
+    }
+    .envelope-hint {
+      font-size: 12px;
+      margin-top: 24px;
+      color: var(--gold);
+      font-weight: 700;
+      animation: pulse 1.6s infinite ease-in-out;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.05); opacity: 1; }
+    }
+
+    /* Pages 2, 3, 4: Tap to Reveal Cards */
+    .reveal-card {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+      margin-bottom: 10px;
+    }
+    .photo-view {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #fff0f3;
+    }
+    .photo-view img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cover-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--book-cover);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 5;
+    }
+    .cover-overlay.opened {
+      transform: translateY(-100%);
+    }
+
+    .music-widget {
+      background: #fff0f4;
+      border: 1px solid #ffd1dc;
+      padding: 8px 12px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .play-btn {
+      background: var(--pink);
+      color: white;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(255, 45, 96, 0.35);
+    }
+    .music-text {
+      flex: 1;
+      text-align: left;
+    }
+    .music-text span {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--pink);
+    }
+    .music-text small {
+      font-size: 10px;
+      color: #777;
+    }
+
+    .caption-box {
+      font-family: 'Gaegu', cursive;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--pink);
+      text-align: center;
+      border-radius: 8px;
+      padding: 8px;
+      background: #fff8fa;
+      border: 1px dashed #ffccd5;
+      margin-top: 8px;
+      letter-spacing: 1px;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 350px;
+      z-index: 10;
+    }
+    .nav-btn {
+      background: rgba(255,255,255,0.95);
+      border: 2px solid white;
+      color: var(--pink);
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-family: 'Mali', cursive;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-item" style="top: 8%; left: 4%; font-size: 32px;">🧸</div>
+  <div class="bg-item" style="top: 18%; right: 5%; font-size: 30px; animation-delay: 1.2s;">🐶</div>
+  <div class="bg-item" style="top: 38%; left: 3%; font-size: 28px; animation-delay: 2.5s;">💖</div>
+  <div class="bg-item" style="top: 58%; right: 4%; font-size: 26px; animation-delay: 0.7s;">🍫</div>
+  <div class="bg-item" style="top: 76%; left: 5%; font-size: 30px; animation-delay: 1.8s;">🎈</div>
+  <div class="bg-item" style="top: 90%; right: 6%; font-size: 32px; animation-delay: 3.1s;">🎀</div>
+
+  <header>
+    <h1>For Prapti 🌸</h1>
+  </header>
+
+  <!-- Catbox Audio Direct Streams -->
+  <audio id="audio-1" loop preload="auto" src="https://files.catbox.moe/4x1rh0.mp3"></audio>
+  <audio id="audio-2" loop preload="auto" src="https://files.catbox.moe/ohaq1t.mp3"></audio>
+  <audio id="audio-3" loop preload="auto" src="https://files.catbox.moe/ny5xbl.mp3"></audio>
+
+  <!-- 4 SEPARATE PAGES -->
+  <div class="stage">
+
+    <!-- PAGE 1: Suspense Envelope -->
+    <div class="page active" id="page-0" style="padding: 0; background: transparent; border: none; box-shadow: none;">
+      <div class="envelope-card" onclick="openSurprise()">
+        <div class="gold-box">
+          <span style="font-size: 42px;">💌✨</span>
+          <h2 style="font-family: 'Playfair Display', serif; font-size: 24px; color: var(--gold); margin-top: 10px;">A Little Secret</h2>
+          <p style="font-size: 12px; color: #ffffff; opacity: 0.9; margin-top: 6px;">Made especially for you ♡</p>
+          <div style="font-size: 22px; margin-top: 14px;">🧸🎀🐶</div>
+        </div>
+        <div class="envelope-hint">Tap to Open Envelope →</div>
+      </div>
+    </div>
+
+    <!-- PAGE 2: Memory 1 -->
+    <div class="page" id="page-1">
+      <div>
+        <div class="reveal-card" onclick="toggleCover(1)">
+          <div class="cover-overlay" id="cover-1">
+            <div class="gold-box">
+              <span style="font-size: 34px;">🤪🎀</span>
+              <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); margin-top: 6px;">Secret Track #1</h3>
+              <p style="font-size: 10.5px; opacity: 0.9; margin-top: 4px;">Tap to reveal the photo & play soundtrack</p>
+            </div>
+          </div>
+          <div class="photo-view">
+            <img src="https://files.catbox.moe/bz8b10.jpeg" alt="badmosh" />
+          </div>
+        </div>
+
+        <div class="music-widget">
+          <button class="play-btn" id="btn-audio-1" onclick="toggleSong(1)">▶</button>
+          <div class="music-text">
+            <span>Soundtrack #1</span>
+            <small>Tap to play / pause</small>
+          </div>
+        </div>
+
+        <div class="caption-box">badmosh 🤪</div>
+      </div>
+
+      <div style="font-size: 10px; color: #aaa; text-align: center; border-top: 1px dashed #ffd1dc; padding-top: 6px;">
+        Prapti ♡ Track #1
+      </div>
+    </div>
+
+    <!-- PAGE 3: Memory 2 -->
+    <div class="page" id="page-2">
+      <div>
+        <div class="reveal-card" onclick="toggleCover(2)">
+          <div class="cover-overlay" id="cover-2">
+            <div class="gold-box">
+              <span style="font-size: 34px;">✨👗</span>
+              <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); margin-top: 6px;">Secret Track #2</h3>
+              <p style="font-size: 10.5px; opacity: 0.9; margin-top: 4px;">Tap to reveal the photo & play soundtrack</p>
+            </div>
+          </div>
+          <div class="photo-view">
+            <img src="https://files.catbox.moe/kjp6v4.jpeg" alt="cutu" />
+          </div>
+        </div>
+
+        <div class="music-widget">
+          <button class="play-btn" id="btn-audio-2" onclick="toggleSong(2)">▶</button>
+          <div class="music-text">
+            <span>Soundtrack #2</span>
+            <small>Tap to play / pause</small>
+          </div>
+        </div>
+
+        <div class="caption-box">cutu 🎀</div>
+      </div>
+
+      <div style="font-size: 10px; color: #aaa; text-align: center; border-top: 1px dashed #ffd1dc; padding-top: 6px;">
+        Prapti ♡ Track #2
+      </div>
+    </div>
+
+    <!-- PAGE 4: Memory 3 -->
+    <div class="page" id="page-3">
+      <div>
+        <div class="reveal-card" onclick="toggleCover(3)">
+          <div class="cover-overlay" id="cover-3">
+            <div class="gold-box">
+              <span style="font-size: 34px;">🌸☕</span>
+              <h3 style="font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); margin-top: 6px;">Secret Track #3</h3>
+              <p style="font-size: 10.5px; opacity: 0.9; margin-top: 4px;">Tap to reveal the photo & play soundtrack</p>
+            </div>
+          </div>
+          <div class="photo-view">
+            <img src="https://files.catbox.moe/jkjaob.jpeg" alt="nostalgia" />
+          </div>
+        </div>
+
+        <div class="music-widget">
+          <button class="play-btn" id="btn-audio-3" onclick="toggleSong(3)">▶</button>
+          <div class="music-text">
+            <span>Soundtrack #3</span>
+            <small>Tap to play / pause</small>
+          </div>
+        </div>
+
+        <div class="caption-box">nostalgia 🌸</div>
+      </div>
+
+      <div style="font-size: 10px; color: #aaa; text-align: center; border-top: 1px dashed #ffd1dc; padding-top: 6px;">
+        Prapti ♡ Track #3
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Navigation Bar -->
+  <div class="nav-bar">
+    <button class="nav-btn" id="prev-btn" onclick="navigate(-1)" disabled>← Prev</button>
+    <button class="nav-btn" id="next-btn" onclick="navigate(1)">Next →</button>
+  </div>
+
+  <script>
+    let activePage = 0;
+    const totalPages = 4;
+
+    function openSurprise() {
+      confetti({ particleCount: 55, spread: 70, origin: { y: 0.5 } });
+      navigate(1);
+    }
+
+    function navigate(delta) {
+      stopAllAudio();
+      document.getElementById(`page-${activePage}`).classList.remove('active');
+      activePage += delta;
+      document.getElementById(`page-${activePage}`).classList.add('active');
+
+      document.getElementById('prev-btn').disabled = activePage === 0;
+      document.getElementById('next-btn').disabled = activePage === totalPages - 1;
+
+      if (activePage >= 1 && activePage <= 3) {
+        const cover = document.getElementById(`cover-${activePage}`);
+        if (cover && cover.classList.contains('opened')) {
+          playSong(activePage);
+        }
+      }
+    }
+
+    function toggleCover(cardNum) {
+      const cover = document.getElementById(`cover-${cardNum}`);
+      if (!cover.classList.contains('opened')) {
+        cover.classList.add('opened');
+        confetti({ particleCount: 40, spread: 50, origin: { y: 0.6 } });
+        playSong(cardNum);
+      }
+    }
+
+    let currentPlaying = null;
+
+    function playSong(num) {
+      stopAllAudio();
+      const sound = document.getElementById(`audio-${num}`);
+      const btn = document.getElementById(`btn-audio-${num}`);
+
+      sound.play().then(() => {
+        btn.innerText = '❚❚';
+        currentPlaying = num;
+      }).catch(() => {});
+    }
+
+    function toggleSong(num) {
+      const sound = document.getElementById(`audio-${num}`);
+      const btn = document.getElementById(`btn-audio-${num}`);
+
+      if (currentPlaying === num) {
+        sound.pause();
+        btn.innerText = '▶';
+        currentPlaying = null;
+      } else {
+        playSong(num);
+      }
+    }
+
+    function stopAllAudio() {
+      for (let i = 1; i <= 3; i++) {
+        const sound = document.getElementById(`audio-${i}`);
+        sound.pause();
+        document.getElementById(`btn-audio-${i}`).innerText = '▶';
+      }
+      currentPlaying = null;
+    }
+  </script>
+</body>
+</html>
